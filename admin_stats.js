@@ -324,6 +324,7 @@ async function showAttendanceStats(targetYear = null) {
         scores.forEach(s => {
             if (s.round_count === 0) return;
             if (s.date && s.date.length === 6 && (isAll || s.date.startsWith(yearPrefix)) && !isNaN(parseInt(s.date))) {
+                const yr = 2000 + parseInt(s.date.substring(0, 2), 10);
                 const mm = parseInt(s.date.substring(2, 4), 10);
                 const dd = parseInt(s.date.substring(4, 6), 10);
                 const isShinwon = s.venue && s.venue.includes('신원') && s.date !== '261011';
@@ -335,18 +336,21 @@ async function showAttendanceStats(targetYear = null) {
                         validPlayers.add(n.trim());
                     }
                 });
-                scoreRounds.push({ month: mm, day: dd, isShinwon, validPlayers });
+                scoreRounds.push({ year: yr, month: mm, day: dd, isShinwon, validPlayers });
             }
         });
 
         const counts = {};
         const visitedRounds = new Set();
         rsvps.forEach(r => {
+            const rYear = (r.month || '').trim().startsWith('27년') ? 2027 : 2026;
+            if (!isAll && rYear !== parseInt(year, 10)) return;
+
             // Filter by date (Current/Past only)
             const monthMatch = r.month.match(/(\d+)월/);
             const dateMatch = r.date.match(/(\d+)\.(\d+)/);
             if (monthMatch && dateMatch) {
-                const eventDate = new Date(parseInt(year), parseInt(monthMatch[1]) - 1, parseInt(dateMatch[2]));
+                const eventDate = new Date(rYear, parseInt(monthMatch[1]) - 1, parseInt(dateMatch[2]));
                 if (eventDate > today) return; // Skip future rounds
             }
 
@@ -366,8 +370,8 @@ async function showAttendanceStats(targetYear = null) {
             if (rMonthMatch && rDateMatch) {
                 const rM = parseInt(rMonthMatch[1], 10);
                 const rD = parseInt(rDateMatch[2], 10);
-                // 상세 스코어 테이블에 해당 라운드가 등록되어 있는 경우, 스코어가 없으면 불참으로 간주하여 제외
-                const matchedScoreRound = scoreRounds.find(sr => sr.month === rM && Math.abs(sr.day - rD) <= 5);
+                // 상세 스코어 테이블에 해당 연도/라운드가 등록되어 있는 경우, 스코어가 없으면 불참으로 간주하여 제외
+                const matchedScoreRound = scoreRounds.find(sr => sr.year === rYear && sr.month === rM && Math.abs(sr.day - rD) <= 5);
                 if (matchedScoreRound) {
                     if (!matchedScoreRound.validPlayers.has(name)) {
                         return; // 스코어 기록이 없으므로 참석 카운트 제외
