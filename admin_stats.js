@@ -323,11 +323,14 @@ async function showAttendanceStats(targetYear = null) {
         const scoreRounds = [];
         scores.forEach(s => {
             if (s.round_count === 0) return;
+            if (s.venue && (s.venue.includes('취소') || s.venue.includes('휴장'))) return;
             if (s.date && s.date.length === 6 && (isAll || s.date.startsWith(yearPrefix)) && !isNaN(parseInt(s.date))) {
                 const yr = 2000 + parseInt(s.date.substring(0, 2), 10);
                 const mm = parseInt(s.date.substring(2, 4), 10);
                 const dd = parseInt(s.date.substring(4, 6), 10);
-                const isShinwon = s.venue && s.venue.includes('신원') && s.date !== '261011';
+                const isMainCourse = yr === 2025
+                    ? Boolean(s.venue && s.venue.includes('힐드로사이'))
+                    : Boolean(s.venue && s.venue.includes('신원') && s.date !== '261011');
                 const data = s.scores_data || {};
                 const validPlayers = new Set();
                 Object.entries(data).forEach(([n, val]) => {
@@ -336,63 +339,77 @@ async function showAttendanceStats(targetYear = null) {
                         validPlayers.add(n.trim());
                     }
                 });
-                scoreRounds.push({ year: yr, month: mm, day: dd, isShinwon, validPlayers });
+                scoreRounds.push({ year: yr, month: mm, day: dd, isMainCourse, validPlayers });
             }
         });
 
         const counts = {};
         const visitedRounds = new Set();
-        rsvps.forEach(r => {
-            const rYear = (r.month || '').trim().startsWith('27년') ? 2027 : 2026;
-            if (!isAll && rYear !== parseInt(year, 10)) return;
 
-            // Filter by date (Current/Past only)
-            const monthMatch = r.month.match(/(\d+)월/);
-            const dateMatch = r.date.match(/(\d+)\.(\d+)/);
-            if (monthMatch && dateMatch) {
-                const eventDate = new Date(rYear, parseInt(monthMatch[1]) - 1, parseInt(dateMatch[2]));
-                if (eventDate > today) return; // Skip future rounds
-            }
+        // 1) 2025년 데이터는 scores 테이블(25xxxx)에서 직접 집계
+        if (year === '2025' || isAll) {
+            scoreRounds.filter(sr => sr.year === 2025).forEach(sr => {
+                sr.validPlayers.forEach(name => {
+                    if (!name || name === '골프회') return;
+                    if (!counts[name]) counts[name] = { total: 0, mainCourse: 0 };
+                    counts[name].total += 1;
+                    if (sr.isMainCourse) counts[name].mainCourse += 1;
+                });
+            });
+        }
 
-            const name = (r.name || '').trim();
-            if (!name || name === '골프회') return;
+        // 2) 2026년 / 2027년 데이터는 rsvps + scores 교차 검증으로 집계
+        if (year !== '2025') {
+            rsvps.forEach(r => {
+                const rYear = (r.month || '').trim().startsWith('27년') ? 2027 : 2026;
+                if (!isAll && rYear !== parseInt(year, 10)) return;
 
-            // 동일 회원의 동일 라운드 중복 집계 방지 (스폰서 중복 레코드 등 배제)
-            const visitKey = `${name}|${r.month.trim()}|${r.date.trim()}`;
-            if (visitedRounds.has(visitKey)) return;
-            visitedRounds.add(visitKey);
-
-            // RSVP의 월/일 파싱 및 실제 스코어 존재 여부 검증
-            const rMonthMatch = r.month.match(/(\d+)월/);
-            const rDateMatch = r.date.match(/(\d+)\.(\d+)/);
-            let isShinwon = false;
-
-            if (rMonthMatch && rDateMatch) {
-                const rM = parseInt(rMonthMatch[1], 10);
-                const rD = parseInt(rDateMatch[2], 10);
-                // 상세 스코어 테이블에 해당 연도/라운드가 등록되어 있는 경우, 스코어가 없으면 불참으로 간주하여 제외
-                const matchedScoreRound = scoreRounds.find(sr => sr.year === rYear && sr.month === rM && Math.abs(sr.day - rD) <= 5);
-                if (matchedScoreRound) {
-                    if (!matchedScoreRound.validPlayers.has(name)) {
-                        return; // 스코어 기록이 없으므로 참석 카운트 제외
-                    }
-                    isShinwon = matchedScoreRound.isShinwon;
+                // Filter by date (Current/Past only)
+                const monthMatch = r.month.match(/(\d+)월/);
+                const dateMatch = r.date.match(/(\d+)\.(\d+)/);
+                if (monthMatch && dateMatch) {
+                    const eventDate = new Date(rYear, parseInt(monthMatch[1]) - 1, parseInt(dateMatch[2]));
+                    if (eventDate > today) return; // Skip future rounds
                 }
-            }
 
-            if (!counts[name]) {
-                counts[name] = { total: 0, shinwon: 0 };
-            }
-            counts[name].total += 1;
-            if (isShinwon) {
-                counts[name].shinwon += 1;
-            }
-        });
+                const name = (r.name || '').trim();
+                if (!name || name === '골프회') return;
+
+                // 동일 회원의 동일 라운드 중복 집계 방지
+                const visitKey = `${name}|${r.month.trim()}|${r.date.trim()}`;
+                if (visitedRounds.has(visitKey)) return;
+                visitedRounds.add(visitKey);
+
+                const rMonthMatch = r.month.match(/(\d+)월/);
+                const rDateMatch = r.date.match(/(\d+)\.(\d+)/);
+                let isMainCourse = false;
+
+                if (rMonthMatch && rDateMatch) {
+                    const rM = parseInt(rMonthMatch[1], 10);
+                    const rD = parseInt(rDateMatch[2], 10);
+                    const matchedScoreRound = scoreRounds.find(sr => sr.year === rYear && sr.month === rM && Math.abs(sr.day - rD) <= 5);
+                    if (matchedScoreRound) {
+                        if (!matchedScoreRound.validPlayers.has(name)) {
+                            return; // 스코어 기록이 없으므로 참석 카운트 제외
+                        }
+                        isMainCourse = matchedScoreRound.isMainCourse;
+                    }
+                }
+
+                if (!counts[name]) {
+                    counts[name] = { total: 0, mainCourse: 0 };
+                }
+                counts[name].total += 1;
+                if (isMainCourse) {
+                    counts[name].mainCourse += 1;
+                }
+            });
+        }
 
         const sorted = Object.entries(counts).sort((a, b) => {
-            // 1차: 신원CC 참석 횟수 내림차순
-            if (b[1].shinwon !== a[1].shinwon) {
-                return b[1].shinwon - a[1].shinwon;
+            // 1차: 주 구장(힐드로사이CC / 신원CC) 참석 횟수 내림차순
+            if (b[1].mainCourse !== a[1].mainCourse) {
+                return b[1].mainCourse - a[1].mainCourse;
             }
             // 2차: 전체 행사 참석 횟수 내림차순
             if (b[1].total !== a[1].total) {
@@ -402,7 +419,13 @@ async function showAttendanceStats(targetYear = null) {
             return a[0].localeCompare(b[0], 'ko');
         });
 
-        let html = `
+        const mainCourseLabel = year === '2025'
+            ? '힐드로사이CC'
+            : (isAll ? '정기(힐드+신원)' : '신원CC');
+
+        let html = sorted.length === 0
+            ? `<div style="text-align:center; padding:30px; color:#888;">${yearLabel} 참석 기록이 아직 없습니다.</div>`
+            : `
             <div style="margin-bottom:15px; font-size:0.9rem; color:#666; background:#f0f7f4; padding:10px; border-radius:6px;">
                 💡 오늘(${today.toLocaleDateString()})까지 개최된 라운드 기준 통계입니다.
             </div>
@@ -410,7 +433,7 @@ async function showAttendanceStats(targetYear = null) {
                 ${sorted.map(([name, stat]) => `
                     <div style="padding:12px; background:#fff; border:1px solid #e0e0e0; border-radius:8px; text-align:center; box-shadow:0 2px 4px rgba(0,0,0,0.05);">
                         <div style="font-size:1.1rem; font-weight:bold; color:#1e3a2b; margin-bottom:4px;">${name}</div>
-                        <div style="color:#577b2d; font-size:0.95rem; font-weight:bold;">신원CC <span style="color:#e74c3c; font-size:1.1rem; margin:0 2px;">${stat.shinwon}</span>회 참석</div>
+                        <div style="color:#577b2d; font-size:0.92rem; font-weight:bold;">${mainCourseLabel} <span style="color:#e74c3c; font-size:1.1rem; margin:0 2px;">${stat.mainCourse}</span>회 참석</div>
                         <div style="color:#777; font-size:0.78rem; margin-top:4px;">원우 골프 행사 총 <span style="color:#e74c3c; font-weight:bold; font-size:1.05rem; margin:0 2px;">${stat.total}</span>회 참석</div>
                     </div>
                 `).join('')}
