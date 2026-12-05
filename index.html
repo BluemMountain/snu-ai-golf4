@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>2026 SNU AI CEO 4기 골프회</title>
+    <title>2027 SNU AI CEO 4기 골프회</title>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,8 +53,8 @@
         </div>
         <div class="hero-content fade-in-up">
             <p class="subtitle">서울대 AI CEO 과정 4기</p>
-            <h1 class="title">2026년 골프회 정기 라운드 안내</h1>
-            <p class="description">품격 있는 리더들의 특별한 만남, 2026년에도 이어집니다.</p>
+            <h1 class="title">2027년 골프회 정기 라운드 안내</h1>
+            <p class="description">품격 있는 리더들의 특별한 만남, 2027년에도 이어집니다.</p>
             <div class="hero-buttons">
                 <a href="#schedule" class="cta-button">VIEW SCHEDULE</a>
                 <a href="#scores" id="hero-scores-btn" class="cta-button secondary">MEMBER SCORES</a>
@@ -70,12 +70,12 @@
             </div>
             <div class="greeting-text-mini">
                 <p>안녕하십니까, SNU AI CEO 4기 원우 여러분.</p>
-                <p>2026년 골프회 일정을 알려 드립니다.<br>
-                    매월 네번째 수요일, 명문 <strong>신원CC</strong>에서<br>
+                <p>2027년 골프회 일정을 알려 드립니다.<br>
+                    매월 세번째 수요일, 명문 <strong>신원CC</strong>에서<br>
                     건강과 친목을 다지는 뜻깊은 자리를 마련했습니다.</p>
-                <p class="signature" style="margin-bottom: 5px;">26년도 골프회 임원 일동</p>
+                <p class="signature" style="margin-bottom: 5px;">27년도 골프회 임원 일동</p>
                 <p
-                    style="font-size: 0.9rem; color: #d35400; font-weight: bold; margin-top: 15px; border-top: 1px dashed #ddd; padding-top: 15px;">
+                    style="font-size: 1.08rem; color: #d35400; font-weight: bold; margin-top: 15px; border-top: 1px dashed #ddd; padding-top: 15px; line-height: 1.6;">
                     📢 정회원 모집. 회비 50만원.<br>
                     입금계좌 : 카카오모임통장 3333-34-7847834
                 </p>
@@ -89,8 +89,7 @@
                 <div class="info-card">
                     <div class="icon-box"><i class="fa-solid fa-calendar-check"></i></div>
                     <h3>일시</h3>
-                    <p>매월 네번째 수요일</p>
-                    <p style="font-size: 0.95rem; color: #d35400; font-weight: bold; margin-top: 4px;">(2027년은 매월 세번째 수요일)</p>
+                    <p>매월 세번째 수요일</p>
                     <p class="sub-text">(* 7월 혹서기 휴장)</p>
                 </div>
                 <div class="info-card">
@@ -112,12 +111,16 @@
     <section id="schedule" class="section-padding public-section">
         <div class="container fade-in-on-scroll">
             <div class="section-header">
-                <h2>2026년 연간 일정</h2>
+                <h2 id="schedule-section-heading">2027년 연간 일정</h2>
                 <div class="divider"></div>
-                <p>일정을 미리 확인하시어 스케줄 관리에 참고하시기 바랍니다.</p>
+                <p id="schedule-section-desc">2027년 정기 라운드는 매월 세번째 수요일에 진행됩니다. (일정을 클릭하여 참석 신청이 가능합니다)</p>
+                <div style="display: flex; justify-content: center; gap: 10px; margin-top: 18px;">
+                    <button id="schedule-year-btn-2027" onclick="switchScheduleYear('2027')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #1e3a2b; background: #1e3a2b; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2027년 연간 일정</button>
+                    <button id="schedule-year-btn-2026" onclick="switchScheduleYear('2026')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #1e3a2b; background: #fff; color: #1e3a2b; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2026년 연간 일정</button>
+                </div>
             </div>
 
-            <div class="schedule-grid">
+            <div id="schedule-grid-2026" class="schedule-grid" style="display: none;">
                 <!-- 2월 해외 워크샵 -->
                 <div class="schedule-card break">
                     <div class="month">2월</div>
@@ -224,13 +227,7 @@
                 </div>
             </div>
 
-            <div class="section-header" style="margin-top: 70px;">
-                <h2>2027년 연간 일정</h2>
-                <div class="divider"></div>
-                <p>2027년 정기 라운드는 매월 세번째 수요일에 진행됩니다. (일정을 클릭하여 참석 신청이 가능합니다)</p>
-            </div>
-
-            <div class="schedule-grid">
+            <div id="schedule-grid-2027" class="schedule-grid">
                 <!-- 2027년 3월 -->
                 <div class="schedule-card" data-year="2027">
                     <div class="month" data-real-month="27년 3월">3월</div>
@@ -309,8 +306,8 @@
                 <div class="divider"></div>
                 <p>각 월별 라운딩 신청 현황 및 참가자 정보입니다.</p>
                 <div style="display: flex; justify-content: center; gap: 10px; margin-top: 18px;">
-                    <button id="rsvp-year-btn-2026" onclick="switchRsvpYear('2026')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #1e3a2b; background: #1e3a2b; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2026년 신청 현황</button>
-                    <button id="rsvp-year-btn-2027" onclick="switchRsvpYear('2027')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #1e3a2b; background: #fff; color: #1e3a2b; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2027년 신청 현황</button>
+                    <button id="rsvp-year-btn-2027" onclick="switchRsvpYear('2027')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #1e3a2b; background: #1e3a2b; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2027년 신청 현황</button>
+                    <button id="rsvp-year-btn-2026" onclick="switchRsvpYear('2026')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #1e3a2b; background: #fff; color: #1e3a2b; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2026년 신청 현황</button>
                 </div>
             </div>
             <div id="public-rsvp-container" class="rsvp-status-container">
@@ -357,12 +354,12 @@
     <section id="sponsors-hall" class="section-padding bg-light protected-section">
         <div class="container fade-in-on-scroll">
             <div class="section-header">
-                <h2 id="sponsor-hall-heading">🏅 2026년 명예의 스폰서</h2>
+                <h2 id="sponsor-hall-heading">🏅 2027년 명예의 스폰서</h2>
                 <div class="divider"></div>
                 <p>골프회 발전을 위해 소중한 물품과 찬조를 해주신 원우님들께 감사드립니다.</p>
                 <div style="display: flex; justify-content: center; gap: 10px; margin-top: 18px;">
-                    <button id="sponsor-year-btn-2026" onclick="switchSponsorYear('2026')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #c5a059; background: #c5a059; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2026년 스폰서</button>
-                    <button id="sponsor-year-btn-2027" onclick="switchSponsorYear('2027')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #c5a059; background: #fff; color: #c5a059; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2027년 스폰서</button>
+                    <button id="sponsor-year-btn-2027" onclick="switchSponsorYear('2027')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #c5a059; background: #c5a059; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2027년 스폰서</button>
+                    <button id="sponsor-year-btn-2026" onclick="switchSponsorYear('2026')" style="padding: 8px 24px; border-radius: 25px; border: 2px solid #c5a059; background: #fff; color: #c5a059; font-weight: bold; cursor: pointer; font-size: 0.95rem; transition: all 0.2s;">2026년 스폰서</button>
                 </div>
             </div>
             <div id="sponsor-hall-container" class="sponsor-grid">
@@ -382,8 +379,8 @@
                         <div class="divider" style="margin: 10px 0; width: 60px;"></div>
                     </div>
                     <div style="display: flex; gap: 10px;">
-                        <button id="award-year-btn-2026" onclick="switchAwardYear('2026')" style="padding: 8px 20px; border-radius: 25px; border: 2px solid #1e3a2b; background: #1e3a2b; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">2026년 수상 내역</button>
-                        <button id="award-year-btn-2027" onclick="switchAwardYear('2027')" style="padding: 8px 20px; border-radius: 25px; border: 2px solid #1e3a2b; background: #fff; color: #1e3a2b; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">2027년 수상 내역</button>
+                        <button id="award-year-btn-2027" onclick="switchAwardYear('2027')" style="padding: 8px 20px; border-radius: 25px; border: 2px solid #1e3a2b; background: #1e3a2b; color: #fff; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">2027년 수상 내역</button>
+                        <button id="award-year-btn-2026" onclick="switchAwardYear('2026')" style="padding: 8px 20px; border-radius: 25px; border: 2px solid #1e3a2b; background: #fff; color: #1e3a2b; font-weight: bold; cursor: pointer; font-size: 0.9rem; transition: all 0.2s;">2026년 수상 내역</button>
                     </div>
                 </div>
                 
@@ -541,8 +538,8 @@
 
     <!-- Supabase JS -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js?v=7.06"></script>
+    <script src="script.js?v=7.07"></script>
 </body>
 
 </html><!-- trigger redeploy: 2026-10-17 -->
-<!-- force update v7.06 -->
+<!-- force update v7.07 -->

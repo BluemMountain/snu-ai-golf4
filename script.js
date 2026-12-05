@@ -19,9 +19,9 @@ if (localStorage.getItem('snu_golf_logged_in')) {
 
 // Global Score Data Storage (Original 2D Array format for compatibility)
 let G_SCORES_RAW = [];
-let CURRENT_RSVP_YEAR = '2026';
-let CURRENT_SPONSOR_YEAR = '2026';
-let CURRENT_AWARD_YEAR = '2026';
+let CURRENT_RSVP_YEAR = '2027';
+let CURRENT_SPONSOR_YEAR = '2027';
+let CURRENT_AWARD_YEAR = '2027';
 let CURRENT_ADMIN_RSVP_YEAR = '2026';
 let G_CACHED_RSVPS = null;
 
@@ -3002,3 +3002,24 @@ window.switchRsvpYear = switchRsvpYear;
 window.switchSponsorYear = switchSponsorYear;
 window.switchAwardYear = switchAwardYear;
 window.switchAdminRsvpYear = switchAdminRsvpYear;
+
+
+function switchScheduleYear(year) {
+    updateYearButtonStyles('schedule-year-btn', year, '#1e3a2b');
+    const grid2026 = document.getElementById('schedule-grid-2026');
+    const grid2027 = document.getElementById('schedule-grid-2027');
+    const heading = document.getElementById('schedule-section-heading');
+    const desc = document.getElementById('schedule-section-desc');
+    if (year === '2027') {
+        if (grid2027) grid2027.style.display = 'grid';
+        if (grid2026) grid2026.style.display = 'none';
+        if (heading) heading.textContent = '2027년 연간 일정';
+        if (desc) desc.textContent = '2027년 정기 라운드는 매월 세번째 수요일에 진행됩니다. (일정을 클릭하여 참석 신청이 가능합니다)';
+    } else {
+        if (grid2027) grid2027.style.display = 'none';
+        if (grid2026) grid2026.style.display = 'grid';
+        if (heading) heading.textContent = '2026년 연간 일정';
+        if (desc) desc.textContent = '2026년 정기 라운드 일정 기록입니다.';
+    }
+}
+window.switchScheduleYear = switchScheduleYear;
