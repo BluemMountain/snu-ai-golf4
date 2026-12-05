@@ -73,9 +73,11 @@ function closeStatsModal() {
 async function showHandicapRanking() {
     try {
         const year = document.getElementById('stats-year').value;
-        const yearPrefix = year.substring(2); // "26" for 2026
+        const isAll = year === 'all';
+        const yearPrefix = isAll ? '' : year.substring(2);
+        const yearLabel = isAll ? '전체 통합' : `${year}년`;
         
-        openStatsModal(`${year}년 핸디캡 랭킹`, '<div style="text-align:center; padding:20px;">공식 스코어 기반 분석 중...</div>');
+        openStatsModal(`${yearLabel} 핸디캡 랭킹`, '<div style="text-align:center; padding:20px;">공식 스코어 기반 분석 중...</div>');
 
         if (typeof supabaseClient === 'undefined') {
             throw new Error('데이터베이스 연결 준비가 되지 않았습니다.');
@@ -92,7 +94,7 @@ async function showHandicapRanking() {
 
         scores.forEach(s => {
             // Filter by year prefix (YYMMDD format)
-            if (s.date && !s.date.toString().startsWith(yearPrefix)) return;
+            if (!isAll && s.date && !s.date.toString().startsWith(yearPrefix)) return;
             if (s.round_count === 0) return; // Skip baseline
 
             const isShinwon = s.venue && s.venue.includes('신원') && s.date !== '261011';
@@ -210,7 +212,9 @@ async function showHandicapRanking() {
 async function showSponsorSummary() {
     try {
         const year = document.getElementById('stats-year').value;
-        openStatsModal(`${year}년 스폰서 내역 요약`, '<div style="text-align:center; padding:20px;">데이터를 불러오는 중...</div>');
+        const isAll = year === 'all';
+        const yearLabel = isAll ? '전체 통합' : `${year}년`;
+        openStatsModal(`${yearLabel} 스폰서 내역 요약`, '<div style="text-align:center; padding:20px;">데이터를 불러오는 중...</div>');
 
         const { data: rsvps, error } = await supabaseClient
             .from('rsvps')
@@ -274,7 +278,9 @@ async function showSponsorSummary() {
 async function showAttendanceStats() {
     try {
         const year = document.getElementById('stats-year').value;
-        openStatsModal(`${year}년 최다 참석자 통계`, '<div style="text-align:center; padding:20px;">계산 중입니다...</div>');
+        const isAll = year === 'all';
+        const yearLabel = isAll ? '전체 통합' : `${year}년`;
+        openStatsModal(`${yearLabel} 최다 참석자 통계`, '<div style="text-align:center; padding:20px;">계산 중입니다...</div>');
 
         const [{ data: rsvps, error: rsvpError }, { data: scores, error: scoreError }] = await Promise.all([
             supabaseClient.from('rsvps').select('name, month, date, roundscore').eq('status', 'attend'),
@@ -291,7 +297,7 @@ async function showAttendanceStats() {
         const scoreRounds = [];
         scores.forEach(s => {
             if (s.round_count === 0) return;
-            if (s.date && s.date.length === 6 && s.date.startsWith(yearPrefix) && !isNaN(parseInt(s.date))) {
+            if (s.date && s.date.length === 6 && (isAll || s.date.startsWith(yearPrefix)) && !isNaN(parseInt(s.date))) {
                 const mm = parseInt(s.date.substring(2, 4), 10);
                 const dd = parseInt(s.date.substring(4, 6), 10);
                 const isShinwon = s.venue && s.venue.includes('신원') && s.date !== '261011';
@@ -390,7 +396,9 @@ async function showAttendanceStats() {
 async function showAwardSummary() {
     try {
         const year = document.getElementById('stats-year').value;
-        openStatsModal(`${year}년 수상자 내역 요약`, '<div style="text-align:center; padding:20px;">데이터를 불러오는 중...</div>');
+        const isAll = year === 'all';
+        const yearLabel = isAll ? '전체 통합' : `${year}년`;
+        openStatsModal(`${yearLabel} 수상자 내역 요약`, '<div style="text-align:center; padding:20px;">데이터를 불러오는 중...</div>');
 
         const { data: rsvps, error } = await supabaseClient
             .from('rsvps')

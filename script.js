@@ -22,7 +22,7 @@ let G_SCORES_RAW = [];
 let CURRENT_RSVP_YEAR = '2027';
 let CURRENT_SPONSOR_YEAR = '2026';
 let CURRENT_AWARD_YEAR = '2026';
-let CURRENT_ADMIN_RSVP_YEAR = '2026';
+let CURRENT_ADMIN_RSVP_YEAR = '2027';
 let G_CACHED_RSVPS = null;
 
 /**
@@ -373,10 +373,15 @@ async function loadGroupSessions() {
             sessionMap.set(key, `${item.month.trim()} ${item.date.trim()}`);
         });
 
-        // 3월 -> 11월 순서로 대략 정렬 (문자열 비교 방식)
+        // 2027년 세션을 최상단에 배치하고, 각 연도 내에서는 월 순서대로 정렬
         const sortedKeys = Array.from(sessionMap.keys()).sort((a, b) => {
-            const m1 = parseInt(a.match(/\d+/)) || 0;
-            const m2 = parseInt(b.match(/\d+/)) || 0;
+            const is27A = a.startsWith('27년');
+            const is27B = b.startsWith('27년');
+            if (is27A !== is27B) return is27A ? -1 : 1;
+            const mMatchA = a.match(/(\d+)월/);
+            const mMatchB = b.match(/(\d+)월/);
+            const m1 = mMatchA ? parseInt(mMatchA[1]) : 0;
+            const m2 = mMatchB ? parseInt(mMatchB[1]) : 0;
             return m1 - m2;
         });
 
@@ -975,8 +980,8 @@ async function loadAdminData() {
                             <div style="font-size: 0.7rem; color: #888;">#${index + 1} ${typeLabel}</div>
                         </td>
                         <td style="padding: 10px; border: 1px solid #ddd;">${item.phone || '-'}</td>
-                        <td style="padding: 10px; border: 1px solid #ddd; color: ${item.status === 'attend' ? 'green' : 'red'}; font-weight: bold;">
-                            ${item.status === 'attend' ? ((item.iswaiting || isAutoWaiting) ? '참석대기' : '참석확정') : '불참'}
+                        <td style="padding: 10px; border: 1px solid #ddd; color: ${item.status === 'attend' ? 'green' : (item.status === 'sponsor_only' ? '#8e44ad' : 'red')}; font-weight: bold;">
+                            ${item.status === 'attend' ? ((item.iswaiting || isAutoWaiting) ? '참석대기' : '참석확정') : (item.status === 'sponsor_only' ? '스폰전용' : '불참')}
                         </td>
                         <td style="padding: 5px; border: 1px solid #ddd;">
                             <input type="text" value="${item.sponsor || ''}" onchange="updateRSVPField(${item.id}, 'sponsor', this.value)" placeholder="스폰 내용" style="width: 100%; min-width: 65px; padding: 4px; border: 1px solid #ddd;">
