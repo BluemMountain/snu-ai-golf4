@@ -21,7 +21,7 @@ if (localStorage.getItem('snu_golf_logged_in')) {
 let G_SCORES_RAW = [];
 let CURRENT_RSVP_YEAR = '2027';
 let CURRENT_SPONSOR_YEAR = '2027';
-let CURRENT_AWARD_YEAR = '2027';
+let CURRENT_AWARD_YEAR = '2026';
 let CURRENT_ADMIN_RSVP_YEAR = '2026';
 let G_CACHED_RSVPS = null;
 
@@ -2735,7 +2735,7 @@ async function renderAwardsHall(prefetchedData = null) {
 
                 // 3) 공백 뒤 수치 추출 (예: "롱기스트 230", "다보기 11", "니어리스트 5m", "신페리오 우승 84/12/72", "롱기스트 210m(5)")
                 if (!extractedDetail) {
-                    const spaceNumMatch = text.match(/^(메달리스트|신페리오\s*우승|신페리오\s*준우승|신페리오\s*[23]등|신페리오\s*[23]위|롱기스트|니어리스트|다\s*버디|다\s*파|다\s*보기|다\s*따블|다\s*더블)\s+([0-9./mM()\s]+)$/);
+                    const spaceNumMatch = text.match(/^(우승|준우승|메달리스트|신페리오\s*우승|신페리오\s*준우승|신페리오\s*[23]등|신페리오\s*[23]위|롱기스트|니어리스트|다\s*버디|다\s*파|다\s*보기|다\s*따블|다\s*떠블|다\s*더블)\s+([-0-9./mM()\s]+)$/);
                     if (spaceNumMatch) {
                         text = spaceNumMatch[1].trim();
                         extractedDetail = spaceNumMatch[2].trim();
@@ -2785,7 +2785,7 @@ async function renderAwardsHall(prefetchedData = null) {
                     const { cleanAward, detail } = parseAwardText(rawAward, r.roundscore, month, date, memberName);
 
                     // 다버디, 참가상 등 동일 항목 공동 수상자는 한 줄에 묶어서 표시 ("정민호 (1), 김도열 (1)" / "김도균, 조중규")
-                    if (cleanAward === '다버디' || cleanAward === '참가상') {
+                    if (cleanAward === '다버디' || cleanAward === '참가상' || cleanAward === '노력상') {
                         if (!groupedMultiWinners[cleanAward]) groupedMultiWinners[cleanAward] = [];
                         groupedMultiWinners[cleanAward].push({
                             name: memberName,
@@ -2810,6 +2810,13 @@ async function renderAwardsHall(prefetchedData = null) {
                     winners.sort((a, b) => (a.name === '정민호' ? -1 : b.name === '정민호' ? 1 : 0));
                 } else if (awardKey === '참가상') {
                     winners.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+                } else if (awardKey === '노력상') {
+                    const effortOrder = ['박지선', '이진우', '김연우'];
+                    winners.sort((a, b) => {
+                        const iA = effortOrder.indexOf(a.name);
+                        const iB = effortOrder.indexOf(b.name);
+                        return (iA === -1 ? 999 : iA) - (iB === -1 ? 999 : iB);
+                    });
                 }
                 listItems.push({
                     isMulti: true,
