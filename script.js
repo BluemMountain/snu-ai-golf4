@@ -2314,7 +2314,12 @@ async function renderSponsorHall(prefetchedData = null) {
     if (!container) return;
 
     try {
-        // 1. Supabase에서 스폰서 데이터 가져오기 (Prefetched 데이터 재활용 지원)
+        // 1. Supabase에서 스폰서 데이터 및 특별회원(교수님) 목록 가져오기
+        const [{ data: specialMembers }] = await Promise.all([
+            supabaseClient.from('members').select('name').eq('type', 'special')
+        ]);
+        const specialMemberSet = new Set((specialMembers || []).map(m => (m.name || '').trim()));
+
         let rsvps = prefetchedData;
         if (!rsvps) {
             const { data, error } = await supabaseClient
@@ -2344,7 +2349,7 @@ async function renderSponsorHall(prefetchedData = null) {
             if (trimmed === '남서우') return '총무이사님';
             if (trimmed === '이진우') return '총무이사님';
             if (trimmed === '정진우') return '(비선실세)';
-            if (trimmed === '곽노준') return '교수님';
+            if (trimmed === '곽노준' || trimmed === '이교구' || specialMemberSet.has(trimmed)) return '교수님';
             return '원우님';
         };
 
