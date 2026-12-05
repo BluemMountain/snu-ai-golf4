@@ -138,6 +138,98 @@
         body.is-super .super-only {
             display: inline-block !important;
         }
+
+        /* Year filter bar */
+        .year-filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        .year-filter-btn {
+            padding: 7px 18px;
+            border-radius: 20px;
+            border: 2px solid #1e3a2b;
+            background: #fff;
+            color: #1e3a2b;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .year-filter-btn.active {
+            background: #1e3a2b;
+            color: #fff;
+        }
+
+        /* Sticky left 3 columns (회차, 날짜, 골프장) */
+        #admin-score-table {
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        #admin-score-table th:nth-child(1),
+        #admin-score-table td:nth-child(1) {
+            position: sticky;
+            left: 0;
+            min-width: 56px;
+            width: 56px;
+            box-sizing: border-box;
+            z-index: 3;
+        }
+        #admin-score-table th:nth-child(2),
+        #admin-score-table td:nth-child(2) {
+            position: sticky;
+            left: 56px;
+            min-width: 84px;
+            width: 84px;
+            box-sizing: border-box;
+            z-index: 3;
+        }
+        #admin-score-table th:nth-child(3),
+        #admin-score-table td:nth-child(3) {
+            position: sticky;
+            left: 140px;
+            min-width: 150px;
+            width: 150px;
+            box-sizing: border-box;
+            z-index: 3;
+            box-shadow: 3px 0 6px -2px rgba(0, 0, 0, 0.12);
+        }
+        #admin-score-table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 4;
+            background-color: #1e3a2b !important;
+            color: #fff;
+        }
+        #admin-score-table thead th:nth-child(1),
+        #admin-score-table thead th:nth-child(2),
+        #admin-score-table thead th:nth-child(3) {
+            z-index: 6;
+        }
+        #admin-score-table tbody tr td:nth-child(1),
+        #admin-score-table tbody tr td:nth-child(2),
+        #admin-score-table tbody tr td:nth-child(3) {
+            background-color: #fff;
+        }
+        #admin-score-table tbody tr.total-hd-row td {
+            background-color: #e8f4fd !important;
+            font-weight: bold;
+        }
+        #admin-score-table tbody tr.y25-hd-row td {
+            background-color: #f8f9fa !important;
+            font-weight: bold;
+        }
+        #admin-score-table tbody tr.y26-hd-row td {
+            background-color: #eef7e8 !important;
+            font-weight: bold;
+        }
+        #admin-score-table tbody tr.y27-hd-row td {
+            background-color: #fff8e6 !important;
+            font-weight: bold;
+            color: #9a6700;
+        }
     </style>
 </head>
 
@@ -156,6 +248,14 @@
             <button class="super-only"
                 style="background: #e74c3c; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor:pointer;"
                 onclick="clearAddedRounds()">추가 기록 전체 삭제</button>
+        </div>
+
+        <div class="year-filter-bar">
+            <span style="font-weight: bold; color: #1e3a2b; margin-right: 4px;">📅 연도 필터:</span>
+            <button id="rec-filter-all" class="year-filter-btn active" onclick="setRecordsYearFilter('all')">전체</button>
+            <button id="rec-filter-2027" class="year-filter-btn" onclick="setRecordsYearFilter('2027')">2027년</button>
+            <button id="rec-filter-2026" class="year-filter-btn" onclick="setRecordsYearFilter('2026')">2026년</button>
+            <button id="rec-filter-2025" class="year-filter-btn" onclick="setRecordsYearFilter('2025')">2025년</button>
         </div>
 
         <div class="table-container-wrapper">
@@ -221,7 +321,7 @@
 
     <!-- Data Logic -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script src="script.js?v=2.8"></script>
+    <script src="script.js?v=7.17"></script>
     <script>
         // Role check
         function checkAuth() {
@@ -240,11 +340,26 @@
         // Overrides or additional logic for admin page
         const container = document.getElementById('admin-full-score-container');
 
+        let CURRENT_RECORDS_YEAR = 'all';
+        let CACHED_RECORDS_DATA = null;
+
+        function setRecordsYearFilter(year) {
+            CURRENT_RECORDS_YEAR = year;
+            ['all', '2027', '2026', '2025'].forEach(y => {
+                const btn = document.getElementById('rec-filter-' + y);
+                if (btn) btn.classList.toggle('active', y === year);
+            });
+            if (CACHED_RECORDS_DATA && CACHED_RECORDS_DATA.length > 0) {
+                renderTable(CACHED_RECORDS_DATA, container, true, CURRENT_RECORDS_YEAR);
+            }
+        }
+
         // Initial Admin Render
         async function refreshAdminTable() {
             const data = await loadScoresFromSupabase();
+            CACHED_RECORDS_DATA = data;
             if (data && data.length > 0) {
-                renderTable(data, container, true);
+                renderTable(data, container, true, CURRENT_RECORDS_YEAR);
             }
         }
 

@@ -1270,7 +1270,7 @@ function parseCSV(text) {
     return data;
 }
 
-function renderTable(data, container, isAdmin = false) {
+function renderTable(data, container, isAdmin = false, yearFilter = 'all') {
     if (!data || data.length === 0) {
         container.innerHTML = '<div class="loading-spinner">데이터가 없습니다.</div>';
         return;
@@ -1279,49 +1279,59 @@ function renderTable(data, container, isAdmin = false) {
     const table = document.createElement('table');
     table.id = isAdmin ? 'admin-score-table' : 'score-table';
 
-
     let headerRowData = data[0];
-    let bodyRowsData = data.slice(2);
+    let allBodyRows = data.slice(2);
 
     // Sort body rows by Date (Index 1) in descending order (Latest First)
-    bodyRowsData.sort((a, b) => {
+    allBodyRows.sort((a, b) => {
         const dateA = String(a[1] || '').trim();
         const dateB = String(b[1] || '').trim();
         return dateB.localeCompare(dateA);
     });
 
-    // Calculate Handicap Rows (Total, 2025, 2026)
+    // Calculate Handicap Rows (Total, 2025, 2026, 2027) from ALL rows
     const totalHDRow = ['Total', 'Handicap', 'Avg'];
     const h25HDRow = ['2025', 'Handicap', 'CC/HD'];
     const h26HDRow = ['2026', 'Handicap', 'Avg'];
+    const h27HDRow = ['2027', 'Handicap', 'Avg'];
 
     const originalH25 = data[1];
 
     for (let j = 3; j < headerRowData.length; j++) {
         let tSum = 0, tCount = 0;
         let s26Sum = 0, s26Count = 0;
+        let s27Sum = 0, s27Count = 0;
 
-        bodyRowsData.forEach(row => {
+        allBodyRows.forEach(row => {
             const val = parseFloat(row[j]);
             if (!isNaN(val) && val > 0) {
                 tSum += val;
                 tCount++;
-                if (row[1] && row[1].trim().startsWith('26')) {
+                const dStr = String(row[1] || '').trim();
+                if (dStr.startsWith('26')) {
                     s26Sum += val;
                     s26Count++;
+                } else if (dStr.startsWith('27')) {
+                    s27Sum += val;
+                    s27Count++;
                 }
             }
         });
         totalHDRow.push(tCount > 0 ? (tSum / tCount).toFixed(1) : '-');
         h26HDRow.push(s26Count > 0 ? (s26Sum / s26Count).toFixed(1) : '-');
+        h27HDRow.push(s27Count > 0 ? (s27Sum / s27Count).toFixed(1) : '-');
         h25HDRow.push(originalH25[j] || '-');
     }
 
-    const handicapRows = [totalHDRow, h25HDRow, h26HDRow];
+    const handicapRows = [totalHDRow, h25HDRow, h26HDRow, h27HDRow];
 
-    // 메인 페이지(Public)인 경우 '25년 핸디' 행만 남기고 나머지 세부 스코어 행 삭제
+    // Apply yearFilter for displayed body rows
+    let bodyRowsData = allBodyRows;
     if (!isAdmin) {
         bodyRowsData = [];
+    } else if (yearFilter && yearFilter !== 'all') {
+        const prefix = String(yearFilter).slice(-2);
+        bodyRowsData = allBodyRows.filter(row => String(row[1] || '').trim().startsWith(prefix));
     }
 
     const thead = document.createElement('thead');
@@ -1343,7 +1353,9 @@ function renderTable(data, container, isAdmin = false) {
         const hRow = document.createElement('tr');
         hRow.className = 'score-sub-header-row';
         if (rowIndex === 0) hRow.classList.add('total-hd-row');
+        if (rowIndex === 1) hRow.classList.add('y25-hd-row');
         if (rowIndex === 2) hRow.classList.add('y26-hd-row');
+        if (rowIndex === 3) hRow.classList.add('y27-hd-row');
 
         row.forEach((cell, index) => {
             const td = document.createElement('td');
