@@ -294,7 +294,7 @@ async function showSponsorSummary(targetYear = null) {
 
         if (Object.keys(sponsors).length === 0) html = '<p style="text-align:center; padding:20px; color:#888;">데이터가 없습니다.</p>';
 
-        openStatsModal(`${year}년 스폰서 내역 요약`, html);
+        openStatsModal(`${yearLabel} 스폰서 내역 요약`, renderModalYearTabs('showSponsorSummary', year) + (rsvps.length === 0 ? `<div style="text-align:center; padding:30px; color:#888;">${yearLabel} 스폰서 내역이 아직 없습니다.</div>` : html));
     } catch (err) {
         console.error('Stats error:', err);
         openStatsModal('오류 발생', `<div style="color:red; text-align:center; padding:20px;">${err.message}</div>`);
@@ -412,7 +412,7 @@ async function showAttendanceStats(targetYear = null) {
                 `).join('')}
             </div>
         `;
-        openStatsModal(`${year}년 최다 참석자 통계`, html);
+        openStatsModal(`${yearLabel} 최다 참석자 통계`, renderModalYearTabs('showAttendanceStats', year) + html);
     } catch (err) {
         console.error('Stats error:', err);
         openStatsModal('오류 발생', `<div style="color:red; text-align:center; padding:20px;">${err.message}</div>`);
@@ -784,7 +784,7 @@ async function showAwardSummary(targetYear = null) {
 
         html += '</div>';
 
-        openStatsModal(`${year}년 수상자 내역 요약`, html);
+        openStatsModal(`${yearLabel} 수상자 내역 요약`, renderModalYearTabs('showAwardSummary', year) + (rsvps.length === 0 ? `<div style="text-align:center; padding:30px; color:#888;">${yearLabel} 수상 내역이 아직 없습니다.</div>` : html));
 
     } catch (err) {
         console.error('Stats error:', err);
