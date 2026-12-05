@@ -1,3 +1,22 @@
+
+function renderModalYearTabs(fnName, activeYear) {
+    const years = [
+        { val: '2027', label: '2027년' },
+        { val: '2026', label: '2026년' },
+        { val: '2025', label: '2025년' },
+        { val: 'all', label: '전체 통합' }
+    ];
+    return `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; padding-bottom:12px; border-bottom:1px solid #eee;">
+        ${years.map(y => {
+            const isActive = y.val === activeYear;
+            const style = isActive
+                ? 'padding:6px 16px; border-radius:20px; border:2px solid #1e3a2b; background:#1e3a2b; color:#fff; font-weight:bold; cursor:pointer; font-size:0.88rem;'
+                : 'padding:6px 16px; border-radius:20px; border:2px solid #1e3a2b; background:#fff; color:#1e3a2b; font-weight:bold; cursor:pointer; font-size:0.88rem;';
+            return `<button onclick="document.getElementById('stats-year').value='${y.val}'; ${fnName}('${y.val}')" style="${style}">${y.label}</button>`;
+        }).join('')}
+    </div>`;
+}
+
 /**
  * Updates the member summary bar based on explicit IDs in the admin page.
  * IDs: count-total, count-exec, count-regular, count-associate, count-special
@@ -70,9 +89,9 @@ function closeStatsModal() {
     document.getElementById('stats-result-modal').style.display = 'none';
 }
 
-async function showHandicapRanking() {
+async function showHandicapRanking(targetYear = null) {
     try {
-        const year = document.getElementById('stats-year').value;
+        const year = targetYear || document.getElementById('stats-year').value;
         const isAll = year === 'all';
         const yearPrefix = isAll ? '' : year.substring(2);
         const yearLabel = isAll ? '전체 통합' : `${year}년`;
@@ -209,20 +228,27 @@ async function showHandicapRanking() {
     }
 }
 
-async function showSponsorSummary() {
+async function showSponsorSummary(targetYear = null) {
     try {
-        const year = document.getElementById('stats-year').value;
+        const year = targetYear || document.getElementById('stats-year').value;
         const isAll = year === 'all';
         const yearLabel = isAll ? '전체 통합' : `${year}년`;
         openStatsModal(`${yearLabel} 스폰서 내역 요약`, '<div style="text-align:center; padding:20px;">데이터를 불러오는 중...</div>');
 
-        const { data: rsvps, error } = await supabaseClient
+        const { data: allRsvps, error } = await supabaseClient
             .from('rsvps')
             .select('name, sponsor, month, date, status')
             .not('sponsor', 'is', null)
             .not('sponsor', 'eq', '');
 
         if (error) throw error;
+        const rsvps = (allRsvps || []).filter(r => {
+            if (isAll) return true;
+            const is27 = (r.month || '').trim().startsWith('27년');
+            if (year === '2027') return is27;
+            if (year === '2026') return !is27;
+            return false; // 2025년 스폰서 데이터는 rsvps에 없음
+        });
 
         const sponsors = {};
         rsvps.forEach(r => {
@@ -275,9 +301,9 @@ async function showSponsorSummary() {
     }
 }
 
-async function showAttendanceStats() {
+async function showAttendanceStats(targetYear = null) {
     try {
-        const year = document.getElementById('stats-year').value;
+        const year = targetYear || document.getElementById('stats-year').value;
         const isAll = year === 'all';
         const yearLabel = isAll ? '전체 통합' : `${year}년`;
         openStatsModal(`${yearLabel} 최다 참석자 통계`, '<div style="text-align:center; padding:20px;">계산 중입니다...</div>');
@@ -393,20 +419,27 @@ async function showAttendanceStats() {
     }
 }
 
-async function showAwardSummary() {
+async function showAwardSummary(targetYear = null) {
     try {
-        const year = document.getElementById('stats-year').value;
+        const year = targetYear || document.getElementById('stats-year').value;
         const isAll = year === 'all';
         const yearLabel = isAll ? '전체 통합' : `${year}년`;
         openStatsModal(`${yearLabel} 수상자 내역 요약`, '<div style="text-align:center; padding:20px;">데이터를 불러오는 중...</div>');
 
-        const { data: rsvps, error } = await supabaseClient
+        const { data: allAwardRsvps, error } = await supabaseClient
             .from('rsvps')
             .select('name, month, date, roundscore, roundaward, status')
             .not('roundaward', 'is', null)
             .not('roundaward', 'eq', '');
 
         if (error) throw error;
+        const rsvps = (allAwardRsvps || []).filter(r => {
+            if (isAll) return true;
+            const is27 = (r.month || '').trim().startsWith('27년');
+            if (year === '2027') return is27;
+            if (year === '2026') return !is27;
+            return false;
+        });
 
         // 2026년도 데이터만 필터링
         const filteredRsvps = rsvps.filter(r => {
