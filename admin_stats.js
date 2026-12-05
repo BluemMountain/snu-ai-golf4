@@ -116,7 +116,12 @@ async function showHandicapRanking(targetYear = null) {
             if (!isAll && s.date && !s.date.toString().startsWith(yearPrefix)) return;
             if (s.round_count === 0) return; // Skip baseline
 
-            const isShinwon = s.venue && s.venue.includes('신원') && s.date !== '261011';
+            const dStr = (s.date || '').toString();
+            const isShinwon = year === '2025'
+                ? Boolean(s.venue && s.venue.includes('힐드로사이'))
+                : (isAll
+                    ? (dStr.startsWith('25') ? Boolean(s.venue && s.venue.includes('힐드로사이')) : Boolean(s.venue && s.venue.includes('신원') && dStr !== '261011'))
+                    : Boolean(s.venue && s.venue.includes('신원') && dStr !== '261011'));
             const data = s.scores_data || {};
 
             Object.entries(data).forEach(([name, val]) => {
@@ -184,10 +189,13 @@ async function showHandicapRanking(targetYear = null) {
             return a.name.localeCompare(b.name, 'ko');
         });
 
+        const courseShortLabel = year === '2025' ? '힐드로사이' : (isAll ? '정기' : '신원');
+        const courseFullLabel = year === '2025' ? '힐드로사이 CC' : (isAll ? '정기 구장(힐드로사이/신원 CC)' : '신원 CC');
+
         let html = `
             <div style="margin-bottom:20px; padding:15px; background:#f8f9fa; border-radius:8px; font-size:0.85rem; color:#444; border-left:4px solid #577b2d; line-height:1.6;">
                 <strong>📊 핸디캡 산정 공식 (Handicap Differential)</strong><br>
-                공식 핸디캡 인덱스 디퍼렌셜 방식으로 계산하며, 신원 CC의 난이도 상수를 일반적인 평균값(Course Rating: 72.0, Slope Rating: 125)으로 적용했습니다.<br>
+                공식 핸디캡 인덱스 디퍼렌셜 방식으로 계산하며, ${courseFullLabel}의 난이도 상수를 일반적인 평균값(Course Rating: 72.0, Slope Rating: 125)으로 적용했습니다.<br>
                 <code style="display:block; margin-top:8px; color:#1e3a2b; font-weight:bold;">Differential = ((스코어 - 72.0) × 113) ÷ 125</code>
                 <span style="color:#666; font-size:0.8rem;">* 예시: 84타일 경우 ((84 - 72.0) × 113) ÷ 125 ≈ 10.8</span>
             </div>
@@ -196,9 +204,9 @@ async function showHandicapRanking(targetYear = null) {
                     <tr style="background:#f4f4f4; border-bottom:2px solid #ddd;">
                         <th style="padding:10px; text-align:left;">순위</th>
                         <th style="padding:10px; text-align:left;">성함</th>
-                        <th style="padding:10px; text-align:right;">핸디캡 (신원)</th>
+                        <th style="padding:10px; text-align:right;">핸디캡 (${courseShortLabel})</th>
                         <th style="padding:10px; text-align:right;">핸디캡 (전체)</th>
-                        <th style="padding:10px; text-align:right;">평균 타수 (신원)</th>
+                        <th style="padding:10px; text-align:right;">평균 타수 (${courseShortLabel})</th>
                         <th style="padding:10px; text-align:right;">평균 타수</th>
                         <th style="padding:10px; text-align:right;">라운드</th>
                     </tr>
@@ -215,7 +223,7 @@ async function showHandicapRanking(targetYear = null) {
                     <td style="padding:10px; text-align:right; color:#2c3e50; font-weight:bold;">${m.h26_total}</td>
                     <td style="padding:10px; text-align:right; color:#577b2d; font-weight:bold;">${m.shinwonAvgScore}</td>
                     <td style="padding:10px; text-align:right;">${m.avgScore}</td>
-                    <td style="padding:10px; text-align:right;">${m.rounds}회(신원 ${m.shinwonRounds}회)</td>
+                    <td style="padding:10px; text-align:right;">${m.rounds}회(${courseShortLabel} ${m.shinwonRounds}회)</td>
                 </tr>
             `;
         });
