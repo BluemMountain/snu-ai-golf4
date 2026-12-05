@@ -221,7 +221,7 @@ async function showHandicapRanking(targetYear = null) {
         });
 
         html += `</tbody></table>`;
-        openStatsModal(`${year}년 핸디캡 랭킹`, html);
+        openStatsModal(`${yearLabel} 핸디캡 랭킹`, renderModalYearTabs('showHandicapRanking', year) + html);
     } catch (err) {
         console.error('Stats error:', err);
         openStatsModal('오류 발생', `<div style="color:red; text-align:center; padding:20px;">${err.message || '데이터를 불러오는 중 오류가 발생했습니다.'}</div>`);
