@@ -20,7 +20,7 @@ if (localStorage.getItem('snu_golf_logged_in')) {
 // Global Score Data Storage (Original 2D Array format for compatibility)
 let G_SCORES_RAW = [];
 let CURRENT_RSVP_YEAR = '2027';
-let CURRENT_SPONSOR_YEAR = '2027';
+let CURRENT_SPONSOR_YEAR = '2026';
 let CURRENT_AWARD_YEAR = '2026';
 let CURRENT_ADMIN_RSVP_YEAR = '2026';
 let G_CACHED_RSVPS = null;
