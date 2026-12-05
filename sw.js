@@ -1,4 +1,4 @@
-const CACHE_NAME = 'snu-ai-golf-v7.10';
+const CACHE_NAME = 'snu-ai-golf-v7.11';
 const ASSETS_TO_CACHE = [
     './',
     './index.html',

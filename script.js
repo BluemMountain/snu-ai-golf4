@@ -2656,6 +2656,7 @@ async function renderAwardsHall(prefetchedData = null) {
             if (a.includes('행운상') || a.includes('행운')) return 14;
             
             // 10. 그 외 상 (고생상, 똑바로, 발전상, 참가상 등)
+            if (a.includes('공로상') || a.includes('공로')) return 16;
             return 15;
         };
 
