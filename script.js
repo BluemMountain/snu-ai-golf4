@@ -192,6 +192,18 @@ function checkLogin() {
     }
 
     // Hero Buttons Logic for Public/Protected
+    const galleryLink = document.getElementById('gallery-link');
+    if (galleryLink) {
+        galleryLink.onclick = (e) => {
+            if (!isLoggedIn) {
+                e.preventDefault();
+                if (confirm('회원 전용 메뉴입니다. 로그인 하시겠습니까?')) {
+                    window.location.href = 'login.html?next=gallery.html';
+                }
+            }
+        };
+    }
+
     const heroRsvpBtn = document.getElementById('hero-rsvp-btn');
     const heroScoresBtn = document.getElementById('hero-scores-btn');
 
