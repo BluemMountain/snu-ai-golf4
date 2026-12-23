@@ -173,9 +173,12 @@ function checkLogin() {
         if (loginLink) {
             loginLink.textContent = '로그아웃';
             loginLink.href = '#';
-            loginLink.onclick = (e) => {
+            loginLink.onclick = async (e) => {
                 e.preventDefault();
                 sessionStorage.removeItem('snu_golf_logged_in');
+                sessionStorage.removeItem('snu_golf_admin_logged_in');
+                sessionStorage.removeItem('userRole');
+                try { await supabaseClient.auth.signOut(); } catch (err) { console.warn(err); }
                 window.location.reload();
             };
         }

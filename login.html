@@ -138,24 +138,34 @@
 
                 if (inputHash === superHash) {
                     // 최고 관리자 로그인
+                    const { error: authErr } = await supabaseClient.auth.signInWithPassword({
+                        email: 'admin@snugolf.com',
+                        password: 'snuGolfAdmin2027!@#'
+                    });
+                    if (authErr) console.warn('Supabase Admin Auth failed:', authErr);
                     sessionStorage.setItem('snu_golf_admin_logged_in', 'true');
+                    sessionStorage.setItem('snu_golf_logged_in', 'true');
                     sessionStorage.setItem('userRole', 'super');
                     redirectUrl = 'admin.html';
                 } else if (inputHash === readOnlyHash) {
                     // 임원진(읽기 전용) 로그인
+                    const { error: authErr } = await supabaseClient.auth.signInWithPassword({
+                        email: 'readonly@snugolf.com',
+                        password: 'snuGolfReadOnly2027!@#'
+                    });
+                    if (authErr) console.warn('Supabase ReadOnly Auth failed:', authErr);
                     sessionStorage.setItem('snu_golf_admin_logged_in', 'true');
+                    sessionStorage.setItem('snu_golf_logged_in', 'true');
                     sessionStorage.setItem('userRole', 'readonly');
                     redirectUrl = 'admin.html';
                 } else if (inputHash === targetHash) {
                     // 일반 회원 로그인
-                    sessionStorage.setItem('snu_golf_logged_in', 'true');
-                    
-                    // Supabase Auth (RLS 용)
-                    await supabaseClient.auth.signInWithPassword({
+                    const { error: authErr } = await supabaseClient.auth.signInWithPassword({
                         email: 'member@snugolf.com',
                         password: 'aiceo4thgolfPassword123!'
-                    }).catch(err => console.warn('Supabase Auth failed:', err));
-
+                    });
+                    if (authErr) console.warn('Supabase Member Auth failed:', authErr);
+                    sessionStorage.setItem('snu_golf_logged_in', 'true');
                     redirectUrl = 'index.html';
                 }
 
