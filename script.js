@@ -602,39 +602,38 @@ async function loadMembers() {
 
     const execList = document.getElementById('member-list-executive');
 
-    if (execList) execList.innerHTML = '';
+    if (execList) {
+        execList.innerHTML = '';
 
-    // Filter for executives for the public view (Removed 'special' at user request)
-    const executives = members.filter(m => m.type === 'executive');
+        // 2027년도 문의하기 임원진 노출 순서 고정
+        const executives = [
+            { role: '회장', name: '박철호' },
+            { role: '부회장', name: '정민호' },
+            { role: '부회장', name: '정대규' },
+            { role: '총무', name: '심민선' },
+            { role: '총무', name: '전은미' },
+            { role: '비선실세', name: '정진우' }
+        ];
 
-    if (executives.length === 0) {
-        if (execList) execList.innerHTML = '<p style="color:#888; text-align:center; width:100%;">등록된 임원진이 없습니다.</p>';
-        return;
-    }
+        executives.forEach(member => {
+            const div = document.createElement('div');
+            div.className = 'executive-card';
+            div.style.padding = '15px 25px';
+            div.style.background = '#fefefe';
+            div.style.border = '1px solid #e0e0e0';
+            div.style.borderRadius = '30px';
+            div.style.boxShadow = '0 2px 4px rgba(0,0,0,0.05)';
+            div.style.textAlign = 'center';
+            div.style.minWidth = '150px';
 
-    // Sort by name
-    executives.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+            div.innerHTML = `
+                <div style="font-size: 0.85rem; color: #577b2d; font-weight: bold; margin-bottom: 5px;">${member.role || '임원'}</div>
+                <div style="font-size: 1.1rem; font-weight: bold; color: #333;">${member.name}</div>
+            `;
 
-    executives.forEach(member => {
-        const div = document.createElement('div');
-        div.className = 'executive-card';
-        div.style.padding = '15px 25px';
-        div.style.background = '#fefefe';
-        div.style.border = '1px solid #e0e0e0';
-        div.style.borderRadius = '30px';
-        div.style.boxShadow = '0 2px 4px rgba(0,0,0,0.05)';
-        div.style.textAlign = 'center';
-        div.style.minWidth = '150px';
-
-        div.innerHTML = `
-            <div style="font-size: 0.85rem; color: #577b2d; font-weight: bold; margin-bottom: 5px;">${member.role || '임원'}</div>
-            <div style="font-size: 1.1rem; font-weight: bold; color: #333;">${member.name}</div>
-        `;
-
-        if (execList) {
             execList.appendChild(div);
-        }
-    });
+        });
+    }
 
     // Also populate admin view if open
     loadAdminMembers(members);
