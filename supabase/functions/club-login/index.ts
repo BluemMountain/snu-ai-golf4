@@ -8,7 +8,7 @@ const ROLE_CONFIG = {
     },
     readonly: {
         email: 'readonly@snugolf.com',
-        clubPassEnv: 'CLUB_READONLY_PASSWORD',
+        clubPassEnv: 'CLUB_ADMIN_PASSWORD',
         authPassEnv: 'AUTH_READONLY_PASSWORD',
     },
     super: {
