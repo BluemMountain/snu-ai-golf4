@@ -58,6 +58,7 @@
             font-weight: 500;
         }
 
+        select,
         input[type="password"] {
             width: 100%;
             padding: 12px;
@@ -65,6 +66,7 @@
             border-radius: 4px;
             box-sizing: border-box;
             font-size: 1rem;
+            background-color: #fff;
         }
 
         .login-btn {
@@ -84,6 +86,11 @@
             background-color: #14281d;
         }
 
+        .login-btn:disabled {
+            background-color: #7d8f85;
+            cursor: not-allowed;
+        }
+
         .error-msg {
             color: #d32f2f;
             margin-top: 15px;
@@ -98,90 +105,108 @@
         <h2>회원 로그인</h2>
         <form id="login-form">
             <div class="form-group">
-                <label for="password">회원 비밀번호</label>
-                <input type="password" id="password" required placeholder="비밀번호를 입력하세요">
+                <label for="role">로그인 유형</label>
+                <select id="role" required>
+                    <option value="member" selected>회원</option>
+                    <option value="readonly">임원진 (읽기 전용)</option>
+                    <option value="super">관리자</option>
+                </select>
             </div>
-            <button type="submit" class="login-btn">로그인</button>
+            <div class="form-group">
+                <label for="password">비밀번호</label>
+                <input type="password" id="password" required autocomplete="current-password" placeholder="비밀번호를 입력하세요">
+            </div>
+            <button type="submit" id="login-btn" class="login-btn">로그인</button>
             <div id="error-msg" class="error-msg">비밀번호가 올바르지 않습니다.</div>
         </form>
     </div>
 
     <script>
-        async function sha256(message) {
-            const msgBuffer = new TextEncoder().encode(message);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        const SUPABASE_URL = 'https://qfzmwlyqezmkkxtpscik.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_mYejtROOg-2JN7z6_RlWdg_PXYSYgFi'; // Publishable (Anon) Key
+        const CLUB_LOGIN_URL = `${SUPABASE_URL}/functions/v1/club-login`;
+        const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+        function resolveSafeNextUrl(rawNext, fallbackUrl) {
+            if (!rawNext) return fallbackUrl;
+            // Allow only relative same-origin HTML paths (prevent open redirects)
+            if (/^[a-zA-Z0-9_-]+\.html(\?[a-zA-Z0-9_=&%-]*)?$/.test(rawNext)) {
+                return rawNext;
+            }
+            return fallbackUrl;
         }
 
         document.getElementById('login-form').addEventListener('submit', async function (e) {
             e.preventDefault();
+            const selectedRole = document.getElementById('role').value;
             const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('login-btn');
             const errorMsg = document.getElementById('error-msg');
 
-            // Hashed version of 'aiceo4thgolf'
-            const targetHash = 'e8b4f6ec0fc711b46eabf2891dc653f6b04e8e2bb9cefb8319c02fc6155b3264';
+            if (!['member', 'readonly', 'super'].includes(selectedRole)) {
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = '올바른 로그인 유형을 선택하세요.';
+                return;
+            }
 
-            // Supabase Config (Matching script.js)
-            const SUPABASE_URL = 'https://qfzmwlyqezmkkxtpscik.supabase.co';
-            const SUPABASE_KEY = 'sb_publishable_mYejtROOg-2JN7z6_RlWdg_PXYSYgFi'; // Anon Key
-            const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            errorMsg.style.display = 'none';
+            loginBtn.disabled = true;
+            loginBtn.textContent = '로그인 중...';
 
             try {
-                const inputHash = await sha256(password);
+                const res = await fetch(CLUB_LOGIN_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'apikey': SUPABASE_KEY
+                    },
+                    body: JSON.stringify({ role: selectedRole, password })
+                });
 
-                const targetHash = 'e8b4f6ec0fc711b46eabf2891dc653f6b04e8e2bb9cefb8319c02fc6155b3264'; // 회원
-                const superHash = '216af8f8d1513e343fd4533a21148ad1355d6f01e42a8d91de3c598690d0a1e2'; // 최고 관리자
-                const readOnlyHash = '07e47f77d22e2fc388c2d12f73b8b8b7e9928630d39a4964a9daabbc27a060f4'; // 읽기 전용
+                const payload = await res.json().catch(() => ({}));
 
-                let redirectUrl = '';
-
-                if (inputHash === superHash) {
-                    // 최고 관리자 로그인
-                    const { error: authErr } = await supabaseClient.auth.signInWithPassword({
-                        email: 'admin@snugolf.com',
-                        password: 'snuGolfAdmin2027!@#'
-                    });
-                    if (authErr) console.warn('Supabase Admin Auth failed:', authErr);
-                    sessionStorage.setItem('snu_golf_admin_logged_in', 'true');
-                    sessionStorage.setItem('snu_golf_logged_in', 'true');
-                    sessionStorage.setItem('userRole', 'super');
-                    redirectUrl = 'admin.html';
-                } else if (inputHash === readOnlyHash) {
-                    // 임원진(읽기 전용) 로그인
-                    const { error: authErr } = await supabaseClient.auth.signInWithPassword({
-                        email: 'readonly@snugolf.com',
-                        password: 'snuGolfReadOnly2027!@#'
-                    });
-                    if (authErr) console.warn('Supabase ReadOnly Auth failed:', authErr);
-                    sessionStorage.setItem('snu_golf_admin_logged_in', 'true');
-                    sessionStorage.setItem('snu_golf_logged_in', 'true');
-                    sessionStorage.setItem('userRole', 'readonly');
-                    redirectUrl = 'admin.html';
-                } else if (inputHash === targetHash) {
-                    // 일반 회원 로그인
-                    const { error: authErr } = await supabaseClient.auth.signInWithPassword({
-                        email: 'member@snugolf.com',
-                        password: 'aiceo4thgolfPassword123!'
-                    });
-                    if (authErr) console.warn('Supabase Member Auth failed:', authErr);
-                    sessionStorage.setItem('snu_golf_logged_in', 'true');
-                    redirectUrl = 'index.html';
-                }
-
-                if (redirectUrl) {
-                    // URL 파라미터(next)가 있으면 우선순위 적용
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const next = urlParams.get('next');
-                    window.location.href = next || redirectUrl;
-                } else {
+                if (!res.ok || !payload.access_token || !payload.refresh_token) {
                     errorMsg.style.display = 'block';
-                    errorMsg.textContent = '비밀번호가 올바르지 않습니다.';
+                    errorMsg.textContent = res.status === 503
+                        ? '로그인 서버 설정이 아직 완료되지 않았습니다.'
+                        : '비밀번호가 올바르지 않습니다.';
+                    return;
                 }
+
+                const { error: sessionErr } = await supabaseClient.auth.setSession({
+                    access_token: payload.access_token,
+                    refresh_token: payload.refresh_token
+                });
+
+                if (sessionErr) {
+                    console.error('Session setup error:', sessionErr);
+                    errorMsg.style.display = 'block';
+                    errorMsg.textContent = '세션 설정 중 오류가 발생했습니다.';
+                    return;
+                }
+
+                const role = payload.role || selectedRole;
+                sessionStorage.setItem('snu_golf_logged_in', 'true');
+
+                let redirectUrl = 'index.html';
+                if (role === 'super' || role === 'readonly') {
+                    sessionStorage.setItem('snu_golf_admin_logged_in', 'true');
+                    sessionStorage.setItem('userRole', role);
+                    redirectUrl = 'admin.html';
+                } else {
+                    sessionStorage.removeItem('snu_golf_admin_logged_in');
+                    sessionStorage.removeItem('userRole');
+                }
+
+                const urlParams = new URLSearchParams(window.location.search);
+                window.location.href = resolveSafeNextUrl(urlParams.get('next'), redirectUrl);
             } catch (err) {
                 console.error('Login error:', err);
                 errorMsg.style.display = 'block';
-                errorMsg.textContent = '오류가 발생했습니다.';
+                errorMsg.textContent = '로그인 중 오류가 발생했습니다.';
+            } finally {
+                loginBtn.disabled = false;
+                loginBtn.textContent = '로그인';
             }
         });
     </script>
